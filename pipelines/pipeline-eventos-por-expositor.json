@@ -1,0 +1,20 @@
+[
+  {
+    $unwind: "$speakers"
+  },
+  {
+    $group: {
+      _id: "$speakers.name",
+      total: {
+        $sum: 1
+      },
+      eventos: {
+        $push: {
+          name: "$name",
+          city: "$venue.city",
+          date: "$date"
+        }
+      }
+    }
+  }
+]

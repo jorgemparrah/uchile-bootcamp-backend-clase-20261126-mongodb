@@ -1,0 +1,84 @@
+[
+  {
+    $match: {
+      active: true
+    }
+  },
+  {
+    $match: {
+      "speakers.topic": "SQL"
+    }
+  },
+  {
+    $match: {
+      "venue.name": {
+        $exists: true
+      }
+    }
+  },
+  {
+    $project: {
+      active: 0
+    }
+  },
+  {
+    $project: {
+      name: 1,
+      date: 1,
+      capacity: 1,
+      registered: 1,
+      speakers: 1,
+      venue: 1,
+      available: {
+        $subtract: ["$capacity", "$registered"]
+      },
+      venueName: "$venue.name",
+      venueAddress: "$venue.address",
+      venueCity: "$venue.city"
+    }
+  },
+  {
+    $group: {
+      _id: "$venue.city",
+      totalEvents: {
+        $sum: 1
+      },
+      totalCapacity: {
+        $sum: "$capacity"
+      },
+      avgCapacity: {
+        $avg: "$capacity"
+      },
+      events: {
+        $push: "$name"
+      }
+    }
+  },
+  {
+    $sort: {
+      totalCapacity: -1,
+      _id: 1
+    }
+  },
+  {
+    $skip: 0
+  },
+  {
+    $limit: 5
+  },
+  {
+    $match:
+      {
+        totalEvents: {
+          $gte: 3
+        }
+      }
+  },
+  {
+    $unwind: "$events"
+  },
+  {
+    $count:
+      "total"
+  }
+]

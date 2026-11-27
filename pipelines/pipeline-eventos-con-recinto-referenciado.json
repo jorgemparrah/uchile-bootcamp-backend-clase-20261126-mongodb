@@ -1,0 +1,35 @@
+[
+  {
+    $match: {
+      active: true,
+      "speakers.topic": "SQL",
+      venueId: {
+        $exists: true
+      }
+    }
+  },
+  {
+    $lookup:
+      {
+        from: "venues",
+        localField: "venueId",
+        foreignField: "_id",
+        as: "venue"
+      }
+  },
+  {
+    $project:
+      {
+        venueId: 0,
+        "venue._id": 0
+      }
+  },
+  {
+    $addFields:
+      {
+        venue: {
+          $first: "$venue"
+        }
+      }
+  }
+]
